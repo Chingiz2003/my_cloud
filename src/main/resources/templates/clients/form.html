@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/layout :: head(
+    ${mode}=='edit' ? 'Редактирование клиента — MyCloud' : 'Создание клиента — MyCloud'
+)}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+
+<div th:replace="~{fragments/layout :: hero(
+    ${mode}=='edit' ? 'Редактирование клиента' : 'Создание клиента',
+    ${mode}=='edit' ? 'Обновите сведения о партнёрской организации' : 'Заполните форму для добавления нового клиента'
+)}"></div>
+
+<div th:replace="~{fragments/layout :: content(~{::section})}">
+  <section th:fragment="body" th:remove="tag">
+
+    <div class="card" style="max-width:720px;margin:auto;">
+      <div class="card-body">
+
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <form th:object="${client}"
+              method="post"
+              th:action="${mode}=='edit' ? @{/clients/{id}(id=${client.id})} : @{/clients}"
+              style="display:grid;gap:14px;">
+
+          <div class="form-row">
+            <label for="name">Наименование</label>
+            <input id="name" class="input" type="text" th:field="*{name}" placeholder="Например, Acme Ltd" required/>
+          </div>
+
+          <div class="form-row">
+            <label for="contactEmail">Email</label>
+            <input id="contactEmail" class="input" type="email" th:field="*{contactEmail}" placeholder="info@company.com"/>
+          </div>
+
+          <div class="form-row">
+            <label for="phone">Телефон</label>
+            <input id="phone" class="input" type="text" th:field="*{phone}" placeholder="+7 ___ ___ __ __"/>
+          </div>
+
+          <div class="form-actions" style="display:flex;gap:10px;">
+            <button class="btn btn-primary" type="submit"
+                    th:text="${mode}=='edit' ? 'Сохранить' : 'Создать'">Сохранить</button>
+            <a class="btn btn-light" th:href="@{/clients}">Отмена</a>
+          </div>
+        </form>
+
+      </div>
+    </div>
+
+    <p style="margin-top:14px;">
+      <a class="link" th:href="@{/clients}">← К списку клиентов</a>
+    </p>
+
+  </section>
+</div>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/layout :: head('Задачи — MyCloud')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+
+<div th:replace="~{fragments/layout :: hero('Задачи', 'Планирование, исполнители и контроль сроков')}"></div>
+
+<!-- Передаём локальный фрагмент body в layout::content(body) -->
+<div th:replace="~{fragments/layout :: content(~{::section})}">
+  <section th:fragment="body" th:remove="tag">
+
+    <div class="toolbar" style="display:flex;gap:10px;align-items:center;margin:14px 0;">
+      <form th:action="@{/tasks}" method="get" style="display:flex;gap:10px;align-items:center;flex:1;">
+        <input class="input" type="text" name="q" th:value="${query}" placeholder="Поиск по заголовку"/>
+        <button class="btn btn-primary" type="submit">Найти</button>
+        <a class="btn btn-light" th:href="@{/tasks}">Сброс</a>
+      </form>
+      <a class="btn btn-primary" th:href="@{/tasks/create}">+ Создать задачу</a>
+    </div>
+
+    <div class="card" style="overflow:auto;">
+      <table class="table" style="width:100%;min-width:860px;">
+        <thead>
+          <tr>
+            <th style="width:70px;">ID</th>
+            <th>Заголовок</th>
+            <th>Проект</th>
+            <th>Исполнитель</th>
+            <th>Дедлайн</th>
+            <th>Статус</th>
+            <th style="width:260px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="t : ${tasks}">
+            <td th:text="${t.id}">1</td>
+            <td>
+              <span th:text="${t.title}">Настроить БД</span>
+              <div class="muted" th:if="${t.description}" th:text="${t.description}"
+                   style="font-size:12px;color:#6b7280;"></div>
+            </td>
+            <td th:text="${t.project != null ? t.project.name : '—'}">Проект X</td>
+            <td th:text="${t.assignee != null ? t.assignee.fullName : '—'}">Иванов И.И.</td>
+            <td th:text="${t.deadline != null ? #temporals.format(t.deadline,'yyyy-MM-dd') : '—'}">2025-08-31</td>
+            <td>
+              <span th:classappend="${t.completed} ? 'badge success' : 'badge'"
+                    th:text="${t.completed} ? 'Выполнена' : 'Открыта'">Открыта</span>
+            </td>
+            <td style="text-align:right;white-space:nowrap;">
+              <!-- Переключение статуса -->
+              <form th:action="@{'/tasks/' + ${t.id} + '/complete'}" method="post" style="display:inline;">
+                <input type="hidden" name="completed" th:value="${!t.completed}"/>
+                <button class="btn btn-light" type="submit"
+                        th:text="${t.completed} ? 'Снять выполнение' : 'Отметить выполненной'">
+                  Отметить выполненной
+                </button>
+              </form>
+              <!-- Редактирование / Удаление -->
+              <a class="btn btn-outline btn-edit" th:href="@{'/tasks/' + ${t.id} + '/edit'}">Изменить</a>
+              <form th:action="@{'/tasks/' + ${t.id} + '/delete'}" method="post" style="display:inline;">
+                <button class="btn btn-danger btn-delete" type="submit" onclick="return confirm('Удалить задачу?');">Удалить</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Пустое состояние -->
+    <div th:if="${#lists.isEmpty(tasks)}"
+         style="text-align:center;padding:40px;border:1px dashed #e5e7eb;border-radius:12px;margin-top:12px;background:#fafafa;">
+      <div style="font-size:36px;">☁</div>
+      <h3 style="margin:8px 0;">Задачи не найдены</h3>
+      <p class="muted" style="color:#6b7280;margin:0 0 12px 0;">Измените параметры поиска или создайте первую задачу.</p>
+      <a class="btn btn-primary" th:href="@{/tasks/create}">Создать задачу</a>
+    </div>
+
+    <p style="margin-top:14px;">
+      <a class="link" th:href="@{/projects}">← Проекты</a> |
+      <a class="link" th:href="@{/employees}">Сотрудники</a>
+    </p>
+
+  </section>
+</div>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>

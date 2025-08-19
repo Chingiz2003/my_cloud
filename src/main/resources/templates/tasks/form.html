@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/layout :: head(
+  ${mode} == 'create' ? 'Создание задачи — MyCloud' : 'Редактирование задачи — MyCloud'
+)}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+
+<div th:replace="~{fragments/layout :: hero(
+  ${mode} == 'create' ? 'Создание задачи' : 'Редактирование задачи',
+  ${mode} == 'create' ? 'Заполните поля, чтобы добавить новую задачу' : 'Обновите данные задачи'
+)}"></div>
+
+<div th:replace="~{fragments/layout :: content(~{::section})}">
+  <section th:fragment="body" th:remove="tag">
+
+    <div class="card" style="max-width:860px;margin:auto;">
+      <div class="card-body">
+
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <form th:object="${task}"
+              method="post"
+              th:action="${mode} == 'create' ? @{/tasks} : @{/tasks/{id}(id=${task.id})}"
+              style="display:grid;gap:14px;">
+
+          <div class="form-row">
+            <label for="title">Заголовок</label>
+            <input id="title" class="input" type="text" th:field="*{title}" placeholder="Кратко о задаче" required/>
+          </div>
+
+          <div class="form-row">
+            <label for="description">Описание</label>
+            <textarea id="description" class="input" rows="4" th:field="*{description}" placeholder="Детали задачи"></textarea>
+          </div>
+
+          <div class="form-row">
+            <label for="deadline">Дедлайн</label>
+            <input id="deadline" class="input" type="date" th:field="*{deadline}"/>
+          </div>
+
+          <div class="form-row">
+            <label for="project">Проект</label>
+            <select id="project" class="input" name="projectId" required>
+              <option value="">— выберите проект —</option>
+              <option th:each="p : ${projects}"
+                      th:value="${p.id}"
+                      th:text="${p.name}"
+                      th:selected="${task.project != null and task.project.id == p.id}">
+              </option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label for="assignee">Исполнитель</label>
+            <select id="assignee" class="input" name="assigneeId">
+              <option value="">— не назначен —</option>
+              <option th:each="e : ${employees}"
+                      th:value="${e.id}"
+                      th:text="${e.fullName}"
+                      th:selected="${task.assignee != null and task.assignee.id == e.id}">
+              </option>
+            </select>
+          </div>
+
+          <div class="form-actions" style="display:flex;gap:10px;justify-content:flex-start;">
+            <button class="btn btn-primary" type="submit"
+                    th:text="${mode} == 'create' ? 'Создать' : 'Сохранить'">
+              Сохранить
+            </button>
+            <a class="btn btn-light" th:href="@{/tasks}">Отмена</a>
+          </div>
+        </form>
+
+      </div>
+    </div>
+
+    <p style="margin-top:14px;">
+      <a class="link" th:href="@{/tasks}">← К списку задач</a>
+    </p>
+
+  </section>
+</div>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>

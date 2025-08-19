@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+
+<head th:replace="fragments/layout :: head(${mode}=='edit' ? 'Редактирование документа' : 'Новый документ')"></head>
+
+<body>
+
+  <header th:replace="~{fragments/layout :: siteHeader}"></header>
+
+
+  <div th:replace="fragments/layout :: hero(${mode}=='edit' ? 'Редактирование документа' : 'Новый документ',
+                                         'Привяжите файл к проекту и сохраните')"></div>
+
+  <div th:replace="fragments/layout :: content(~{::section})">
+    <section th:fragment="body">
+      <div class="card">
+        <div th:if="${error}" class="badge" th:text="${error}" style="margin-bottom:12px;"></div>
+
+        <form th:action="${mode}=='edit' ? @{/documents/{id}(id=${document.id})} : @{/documents}"
+          th:object="${document}" method="post" enctype="multipart/form-data" class="form-grid">
+
+          <div class="form-row">
+            <label>Название файла</label>
+            <input class="input" type="text" th:field="*{fileName}" placeholder="Напр. ТЗ_проект_X.pdf" />
+          </div>
+
+          <div class="form-row">
+            <label>MIME‑тип</label>
+            <input class="input" type="text" th:field="*{fileType}" placeholder="application/pdf" />
+          </div>
+
+          <div class="form-row">
+            <label>Проект</label>
+            <select name="projectId" class="input" required>
+              <option value="" disabled th:selected="${document.project == null}">Выберите проект…</option>
+              <option th:each="p: ${projects}" th:value="${p.id}"
+                th:selected="${document.project != null and p.id == document.project.id}" th:text="${p.name}"></option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label>Файл</label>
+            <input class="input" type="file" name="file" />
+            <small class="muted" th:if="${document.filePath}">
+              Текущий файл доступен для скачивания на странице списка.
+            </small>
+          </div>
+
+          <div class="form-row" style="grid-column:1/-1">
+            <div class="actions">
+              <button class="btn btn-primary" type="submit">Сохранить</button>
+              <a class="btn btn-light" th:href="@{/documents}">Отмена</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+</body>
+
+</html>

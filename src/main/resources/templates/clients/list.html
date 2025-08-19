@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/layout :: head('Клиенты — MyCloud')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+
+<div th:replace="~{fragments/layout :: hero('Клиенты','Партнёрские организации и контактные данные')}"></div>
+
+<!-- Передаём локальный фрагмент section как тело контента -->
+<div th:replace="~{fragments/layout :: content(~{::section})}">
+  <section th:fragment="body" th:remove="tag">
+
+    <div class="toolbar" style="display:flex;gap:10px;align-items:center;margin:14px 0;">
+      <form th:action="@{/clients}" method="get" style="display:flex;gap:10px;align-items:center;flex:1;">
+        <input class="input" type="text" name="q" th:value="${query}" placeholder="Поиск по наименованию"/>
+        <button class="btn btn-primary" type="submit">Найти</button>
+        <a class="btn btn-light" th:href="@{/clients}">Сброс</a>
+      </form>
+      <a class="btn btn-primary" th:href="@{/clients/create}">+ Создать клиента</a>
+    </div>
+
+    <div class="card" style="overflow:auto;">
+      <table class="table" style="width:100%;min-width:760px;">
+        <thead>
+          <tr>
+            <th style="width:80px;">ID</th>
+            <th>Наименование</th>
+            <th>Email</th>
+            <th>Телефон</th>
+            <th style="width:210px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${clients}">
+            <td th:text="${c.id}">1</td>
+            <td th:text="${c.name}">Acme Ltd</td>
+            <td>
+              <a th:if="${c.contactEmail != null and !#strings.isEmpty(c.contactEmail)}"
+                 th:href="${'mailto:' + c.contactEmail}"
+                 th:text="${c.contactEmail}">info@company.com</a>
+              <span th:if="${c.contactEmail == null or #strings.isEmpty(c.contactEmail)}">—</span>
+            </td>
+            <td th:text="${c.phone != null and !#strings.isEmpty(c.phone) ? c.phone : '—'}">+7 700 000 00 00</td>
+            <td style="text-align:right;white-space:nowrap;">
+              <a class="btn btn-light" th:href="@{'/clients/' + ${c.id} + '/edit'}">Изменить</a>
+              <form th:action="@{'/clients/' + ${c.id} + '/delete'}" method="post" style="display:inline;">
+                <button class="btn btn-outline btn-delete" type="submit" onclick="return confirm('Удалить клиента?');">Удалить</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div th:if="${#lists.isEmpty(clients)}"
+         style="text-align:center;padding:40px;border:1px dashed #e5e7eb;border-radius:12px;margin-top:12px;background:#fafafa;">
+      <div style="font-size:36px;">☁</div>
+      <h3 style="margin:8px 0;">Клиенты не найдены</h3>
+      <p class="muted" style="color:#6b7280;margin:0 0 12px 0;">Измените параметры поиска или добавьте первого клиента.</p>
+      <a class="btn btn-primary" th:href="@{/clients/create}">Добавить клиента</a>
+    </div>
+
+    <p style="margin-top:14px;">
+      <a class="link" th:href="@{/projects}">К проектам →</a>
+    </p>
+
+  </section>
+</div>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>

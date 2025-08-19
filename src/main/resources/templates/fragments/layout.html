@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title th:text="${title} ?: 'MyCloud'">MyCloud</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+
+<body>
+<header class="site-header" th:fragment="siteHeader">
+  <div class="container nav">
+    <a class="brand" th:href="@{/}">
+      <span class="brand-badge">☁</span> <span>MyCloud</span>
+    </a>
+
+    <nav class="nav-links">
+      <div class="dropdown">
+        <button class="nav-link">Сервисы</button>
+        <div class="dropdown-menu">
+          <a th:href="@{/departments}">Отделы</a>
+          <a th:href="@{/employees}">Сотрудники</a>
+          <a th:href="@{/clients}">Клиенты</a>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="nav-link">Решения</button>
+        <div class="dropdown-menu">
+          <a th:href="@{/projects}">Проекты</a>
+          <a th:href="@{/tasks}">Задачи</a>
+          <a th:href="@{/documents}">Документы</a>
+        </div>
+      </div>
+      <a class="nav-link" href="#">Контакты</a>
+      <a class="nav-link" href="#">Новости</a>
+      <a class="nav-link" href="#">Закупки</a>
+    </nav>
+
+    <form class="nav-search" th:action="@{/documents}" method="get">
+      <input name="q" placeholder="Поиск"/>
+      <button type="submit">🔍</button>
+    </form>
+
+    <a class="btn btn-primary" href="#">Подключиться</a>
+  </div>
+</header>
+
+<main class="page">
+  <div th:fragment="hero(title,subtitle)">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <h1 th:text="${title}">Технологические решения для вашего инновационного роста</h1>
+          <p class="muted" th:text="${subtitle}">
+            Мы создаем инфокоммуникационное пространство…
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-light" href="#">Связаться</a>
+            <a class="btn btn-outline" href="#">Подключиться</a>
+            <a class="link" href="#">▶ Смотреть интро</a>
+          </div>
+        </div>
+        <div class="blob"></div>
+      </div>
+      <div class="wave"></div>
+    </section>
+  </div>
+
+  <div class="container content" th:fragment="content(body)">
+    <div th:insert="${body}"></div>
+  </div>
+</main>
+
+<footer class="site-footer" th:fragment="siteFooter">
+  <div class="container footer-grid">
+    <div>© <span th:text="${#dates.format(#dates.createNow(),'yyyy')}">2025</span> MyCloud</div>
+    <div class="muted">Инновации, качество, надежность.</div>
+  </div>
+</footer>
+
+<!-- fragments/layout.html -->
+<aside class="sidebar" th:fragment="sidebar">
+  <!-- любой контент -->
+</aside>
+
+
+<script>
+  // простое открытие/закрытие дропдаунов
+  document.addEventListener('click', (e) => {
+    document.querySelectorAll('.dropdown').forEach(dd => dd.classList.remove('open'));
+    const btn = e.target.closest('.dropdown > .nav-link');
+    if (btn) btn.parentElement.classList.toggle('open');
+  });
+</script>
+</body>
+</html>

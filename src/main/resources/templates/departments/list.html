@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="fragments/layout :: head('Отделы — MyCloud')"></head>
+<body>
+
+<header th:replace="fragments/layout :: siteHeader"></header>
+
+<!-- Можно скрыть hero на внутренних, но оставлю — красиво :) -->
+<div th:replace="fragments/layout :: hero('Отделы', 'Структурные подразделения компании и их задачи')"></div>
+
+<!-- Передаём локальный фрагмент body в layout::content(body) -->
+<div th:replace="fragments/layout :: content(~{::section})">
+<section th:fragment="body">
+  <div class="toolbar" style="display:flex;gap:10px;align-items:center;margin:14px 0;">
+    <form th:action="@{/departments}" method="get" style="display:flex;gap:10px;align-items:center;flex:1;">
+      <input type="text" name="q" th:value="${query}" placeholder="Поиск по названию"/>
+      <button type="submit" class="btn btn-primary">Найти</button>
+      <a class="btn btn-light" th:href="@{/departments}">Сброс</a>
+    </form>
+    <a class="btn btn-primary" th:href="@{/departments/create}">+ Создать отдел</a>
+  </div>
+
+  <!-- Вариант 1: карточки -->
+  <div class="cards-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;">
+    <div class="card" th:each="d : ${departments}" style="border:1px solid #e5e7eb;border-radius:12px;padding:14px;background:#fff;">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+        <div class="avatar" th:text="${#strings.substring(d.name,0,1)}"
+             style="width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#eef2ff;color:#3730a3;font-weight:700;">
+          D
+        </div>
+        <div>
+          <a th:href="@{'/departments/' + ${d.id} + '/edit'}"
+             th:text="${d.name}" style="font-weight:600;text-decoration:none;">Отдел</a>
+          <div class="muted" style="color:#6b7280;font-size:12px;" th:text="${d.id}">ID</div>
+        </div>
+      </div>
+      <p style="margin:0 0 10px 0;color:#374151;"
+         th:text="${d.description} ?: 'Описание пока не задано.'">Описание…</p>
+      <div style="display:flex;gap:8px;">
+        <a class="btn btn-light" th:href="@{'/departments/' + ${d.id} + '/edit'}">Изменить</a>
+        <form th:action="@{'/departments/' + ${d.id} + '/delete'}" method="post">
+          <button class="btn btn-outline btn-delete" type="submit" onclick="return confirm('Удалить отдел?');">Удалить</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Пустое состояние -->
+  <div th:if="${#lists.isEmpty(departments)}" style="text-align:center;padding:40px;border:1px dashed #e5e7eb;border-radius:12px;margin-top:12px;background:#fafafa;">
+    <div style="font-size:36px;">☁</div>
+    <h3 style="margin:8px 0;">Пока нет отделов</h3>
+    <p class="muted" style="color:#6b7280;margin:0 0 12px 0;">Создайте первый отдел, чтобы начать.</p>
+    <a class="btn btn-primary" th:href="@{/departments/create}">Создать отдел</a>
+  </div>
+</section>
+
+<footer th:replace="fragments/layout :: siteFooter"></footer>
+</body>
+</html>

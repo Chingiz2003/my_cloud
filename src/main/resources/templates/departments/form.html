@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="fragments/layout :: head(${mode} == 'edit' ? 'Редактирование отдела' : 'Создание отдела')"></head>
+<body>
+<div class="app">
+  <th:block th:replace="fragments/layout :: header"></th:block>
+
+  <div class="app-body">
+    <th:block th:replace="fragments/layout :: sidebar"></th:block>
+
+    <main class="content">
+      <nav class="breadcrumbs">
+        <a th:href="@{/}">Главная</a>
+        <span>/</span>
+        <a th:href="@{/departments}">Отделы</a>
+        <span>/</span>
+        <span th:text="${mode} == 'edit' ? 'Редактирование' : 'Создание'">Создание</span>
+      </nav>
+
+      <h1 class="page-title" th:text="${mode} == 'edit' ? 'Редактирование отдела' : 'Создание отдела'">Создание отдела</h1>
+
+      <div th:if="${error}" class="alert alert-danger" th:text="${error}">Ошибка</div>
+
+      <div class="card">
+        <div class="card-body">
+          <form th:action="${mode} == 'edit' ? @{'/departments/' + ${department.id}} : @{/departments}" method="post" class="form">
+            <div class="grid grid-2">
+              <div class="form-field">
+                <label class="label">Название <span class="req">*</span></label>
+                <input class="input" type="text" name="name" th:value="${department.name}" required maxlength="255" placeholder="Напр. Отдел разработки"/>
+              </div>
+
+              <div class="form-field">
+                <label class="label">Описание</label>
+                <input class="input" type="text" name="description" th:value="${department.description}" maxlength="1000" placeholder="Краткое описание"/>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" th:text="${mode} == 'edit' ? 'Сохранить' : 'Создать'">Создать</button>
+              <a class="btn btn-ghost" th:href="@{/departments}">Отмена</a>
+              <span class="muted" th:if="${mode} == 'edit'">&nbsp;•&nbsp;ID: <span th:text="${department.id}">0</span></span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <th:block th:replace="fragments/layout :: footer"></th:block>
+</div>
+</body>
+</html>

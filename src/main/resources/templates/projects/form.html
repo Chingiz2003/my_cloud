@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/layout :: head(
+    ${mode}=='create' ? 'Создание проекта — MyCloud' : 'Редактирование проекта — MyCloud')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+
+<div th:replace="~{fragments/layout :: hero(
+    ${mode}=='create' ? 'Создание проекта' : 'Редактирование проекта',
+    ${mode}=='create' ? 'Заполните данные нового проекта' : 'Обновите сведения о проекте')}"></div>
+
+<div th:replace="~{fragments/layout :: content(~{::section})}">
+  <!-- локальный фрагмент передаём в layout::content -->
+  <section th:fragment="body" th:remove="tag">
+
+    <div class="card" style="max-width:900px;margin:auto;">
+      <div class="card-body" style="display:grid;gap:16px;">
+
+        <!-- Ошибка -->
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <form th:object="${project}"
+              th:action="${mode}=='create' ? @{/projects} : @{/projects/{id}(id=${project.id})}"
+              method="post"
+              style="display:grid;gap:16px;">
+
+          <!-- Название -->
+          <div class="form-row">
+            <label for="name" class="label">Название проекта</label>
+            <input id="name" class="input" type="text"
+                   th:field="*{name}"
+                   placeholder="Например, CRM-система" required/>
+          </div>
+
+          <!-- Клиент -->
+          <div class="form-row">
+            <label for="client" class="label">Клиент</label>
+            <select id="client" class="input" name="clientId" required>
+              <option value="">— выберите клиента —</option>
+              <option th:each="c : ${clients}"
+                      th:value="${c.id}"
+                      th:text="${c.name}"
+                      th:selected="${project.client != null and project.client.id == c.id}">
+              </option>
+            </select>
+          </div>
+
+          <!-- Сотрудники -->
+          <div class="form-row">
+            <label for="employees" class="label">Сотрудники</label>
+            <select id="employees" class="input" name="employeeIds" multiple size="6" style="min-height:160px;">
+              <option th:each="e : ${employees}"
+                      th:value="${e.id}"
+                      th:text="${e.fullName}"
+                      th:selected="${project.employees != null and project.employees.contains(e)}">
+              </option>
+            </select>
+            <p class="muted" style="margin-top:6px;">Подсказка: используйте Ctrl/Shift для множественного выбора.</p>
+          </div>
+
+          <!-- Действия -->
+          <div class="form-actions" style="display:flex;gap:10px;">
+            <button class="btn btn-primary" type="submit"
+                    th:text="${mode}=='create' ? 'Создать' : 'Сохранить'">Сохранить</button>
+            <a class="btn btn-light" th:href="@{/projects}">Отмена</a>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+    <p style="margin-top:14px;">
+      <a class="link" th:href="@{/projects}">← К списку проектов</a>
+    </p>
+
+  </section>
+</div>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <th:block th:replace="fragments/layout :: head('MyCloud — технологические решения')"></th:block>
+
+    <!-- если в layout есть общий <head>, подключим его -->
+    <!-- <th:block th:replace="fragments/layout :: head"></th:block> -->
+    <style>
+        :root {
+            --brand: #1f80ff;
+            /* основной синий */
+            --brand-600: #1666cc;
+            --ink: #0b1220;
+            /* почти чёрный для заголовков */
+            --muted: #6b778c;
+            /* вторичный текст */
+            --bg: #f6f8fb;
+            --card: #ffffff;
+            --ring: rgba(31, 128, 255, .25);
+            --radius: 16px;
+            --shadow: 0 10px 30px rgba(3, 18, 33, .08);
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            color: var(--ink);
+            background: var(--bg);
+        }
+
+        a {
+            color: var(--brand);
+            text-decoration: none
+        }
+
+        a:hover {
+            color: var(--brand-600)
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px
+        }
+
+        /* HERO */
+        .hero {
+            position: relative;
+            background: var(--brand);
+            color: #fff;
+            overflow: hidden
+        }
+
+        .hero-inner {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 40px;
+            align-items: center;
+            padding: 96px 0
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .12);
+            font-size: 14px;
+            letter-spacing: .02em
+        }
+
+        .h1 {
+            margin: 18px 0 12px;
+            font-size: 48px;
+            line-height: 1.1;
+            font-weight: 800
+        }
+
+        .lead {
+            margin: 0 0 28px;
+            font-size: 18px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, .85)
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 44px;
+            padding: 0 18px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s box-shadow, .2s transform, .2s background, .2s color
+        }
+
+        .btn.primary {
+            background: #fff;
+            color: #0b1220
+        }
+
+        .btn.primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(255, 255, 255, .18)
+        }
+
+        .btn.ghost {
+            background: transparent;
+            color: #fff;
+            border-color: rgba(255, 255, 255, .3)
+        }
+
+        .btn.ghost:hover {
+            background: rgba(255, 255, 255, .06)
+        }
+
+        .watch {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 18px;
+            color: #fff;
+            opacity: .9
+        }
+
+        .watch .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: #fff;
+            box-shadow: 0 0 0 6px rgba(255, 255, 255, .18)
+        }
+
+        .blob {
+            width: 520px;
+            height: 520px;
+            border-radius: 40px;
+            background:
+                radial-gradient(60% 60% at 70% 30%, rgba(255, 255, 255, .25), transparent 70%),
+                radial-gradient(60% 60% at 20% 80%, rgba(255, 255, 255, .2), transparent 70%),
+                linear-gradient(135deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, .05));
+            filter: drop-shadow(0 30px 60px rgba(0, 0, 0, .25));
+            mask-image: radial-gradient(70% 70% at 50% 50%, #000 60%, transparent 100%);
+            border: 1px solid rgba(255, 255, 255, .25);
+            position: relative;
+        }
+
+        .blob::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(to bottom right,
+                    rgba(255, 255, 255, .22) 0 2px, transparent 2px 8px);
+            mix-blend-mode: overlay;
+            opacity: .6;
+            border-radius: 40px;
+        }
+
+        /* волна */
+        .wave {
+            display: block;
+            line-height: 0;
+            transform: translateY(1px)
+        }
+
+        /* секции */
+        section {
+            padding: 72px 0
+        }
+
+        .split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px
+        }
+
+        .kicker {
+            color: var(--brand);
+            font-weight: 700;
+            letter-spacing: .02em;
+            margin-bottom: 8px
+        }
+
+        .h2 {
+            font-size: 32px;
+            line-height: 1.2;
+            margin: 0 0 10px
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        /* карточки */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid #e8eef8
+        }
+
+        .card h3 {
+            margin: 0 0 6px;
+            font-size: 18px
+        }
+
+        .card p {
+            margin: 0 0 12px;
+            color: var(--muted);
+            font-size: 14px
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #eff5ff;
+            color: #0b1220;
+            font-weight: 600;
+            font-size: 12px
+        }
+
+        .cta {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px
+        }
+
+        .btn.sm {
+            height: 38px;
+            padding: 0 14px;
+            border-radius: 10px
+        }
+
+        .btn.outline {
+            background: #fff;
+            border-color: #dbe7ff;
+            color: #0b1220
+        }
+
+        .btn.outline:hover {
+            box-shadow: 0 6px 18px var(--ring)
+        }
+
+        /* адаптив */
+        @media (max-width: 1024px) {
+            .hero-inner {
+                grid-template-columns: 1fr;
+                text-align: center
+            }
+
+            .blob {
+                margin: 0 auto
+            }
+
+            .split {
+                grid-template-columns: 1fr
+            }
+
+            .grid {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .h1 {
+                font-size: 42px
+            }
+        }
+
+        @media (max-width: 640px) {
+            .grid {
+                grid-template-columns: 1fr
+            }
+
+            .h1 {
+                font-size: 34px
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- общий header (если есть фрагмент) -->
+    <div th:replace="fragments/layout :: header"></div>
+
+    <!-- HERO -->
+    <header class="hero">
+        <div class="container hero-inner">
+            <div>
+                <span class="eyebrow">MyCloud Platform</span>
+                <h1 class="h1">Технологические решения для вашего инновационного роста</h1>
+                <p class="lead">Создаём информационную среду, где каждая команда может быстро запускать идеи — от CRM и
+                    кадрового учёта до проектов и документов.</p>
+                <div class="actions">
+                    <a th:href="@{/projects}" class="btn primary">Открыть проекты</a>
+                    <a th:href="@{/contacts}" class="btn ghost">Связаться</a>
+                </div>
+                <a class="watch" href="#">
+                    <span class="dot"></span> Смотреть интро
+                </a>
+            </div>
+
+            <div class="blob" aria-hidden="true"></div>
+        </div>
+
+        <!-- волнистый низ блока -->
+        <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,40 C200,80 380,0 580,30 C820,66 990,60 1440,10 L1440,80 L0,80 Z" fill="#1f80ff" />
+        </svg>
+    </header>
+
+    <!-- ABOUT -->
+    <section>
+        <div class="container split">
+            <div>
+                <div class="kicker">О компании</div>
+                <h2 class="h2">Превратите идеи в реальность вместе с KT Cloud Lab</h2>
+                <p class="muted">Мы делаем продукты, которые не просто соответствуют требованиям бизнеса — они помогают
+                    командам работать быстрее и прозрачнее: процессы, кадры, клиенты, проекты и документы в одном месте.
+                </p>
+            </div>
+            <div class="card">
+                <h3>Почему MyCloud</h3>
+                <p>Единый стек, эргономичные формы, быстрая навигация и чистая архитектура. Готовые модули CRUD и
+                    аккуратный дизайн.</p>
+                <div class="cta">
+                    <a th:href="@{/departments}" class="btn outline sm">Отделы</a>
+                    <a th:href="@{/employees}" class="btn outline sm">Сотрудники</a>
+                    <a th:href="@{/clients}" class="btn outline sm">Клиенты</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODULES -->
+    <section>
+        <div class="container">
+            <div class="kicker">Модули платформы</div>
+            <h2 class="h2">Рабочие разделы</h2>
+            <div class="grid" style="margin-top:16px">
+                <div class="card">
+                    <span class="chip">/departments</span>
+                    <h3>Отделы</h3>
+                    <p>Структура компании и описания подразделений.</p>
+                    <a th:href="@{/departments}" class="btn outline sm">Перейти</a>
+                </div>
+                <div class="card">
+                    <span class="chip">/employees</span>
+                    <h3>Сотрудники</h3>
+                    <p>Карточки сотрудников и привязка к отделам.</p>
+                    <a th:href="@{/employees}" class="btn outline sm">Перейти</a>
+                </div>
+                <div class="card">
+                    <span class="chip">/clients</span>
+                    <h3>Клиенты</h3>
+                    <p>Контакты, телефоны и e‑mail, основа для проектов.</p>
+                    <a th:href="@{/clients}" class="btn outline sm">Перейти</a>
+                </div>
+                <div class="card">
+                    <span class="chip">/projects</span>
+                    <h3>Проекты</h3>
+                    <p>Связь с клиентом и командой исполнителей.</p>
+                    <a th:href="@{/projects}" class="btn outline sm">Перейти</a>
+                </div>
+                <div class="card">
+                    <span class="chip">/tasks</span>
+                    <h3>Задачи</h3>
+                    <p>Назначение исполнителя и статус выполнения.</p>
+                    <a th:href="@{/tasks}" class="btn outline sm">Перейти</a>
+                </div>
+                <div class="card">
+                    <span class="chip">/documents</span>
+                    <h3>Документы</h3>
+                    <p>Файлы проекта, загрузка и скачивание.</p>
+                    <a th:href="@{/documents}" class="btn outline sm">Перейти</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- общий footer (если есть фрагмент) -->
+    <div th:replace="fragments/layout :: footer"></div>
+
+</body>
+
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/layout :: head(
+     ${mode == 'edit'} ? 'Изменение сотрудника — MyCloud' : 'Создание сотрудника — MyCloud')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+
+<div th:replace="~{fragments/layout :: hero(
+     ${mode == 'edit'} ? 'Изменение сотрудника' : 'Создание сотрудника',
+     ${mode == 'edit'} ? 'Обновите сведения о сотруднике' : 'Заполните форму для добавления нового сотрудника')}"></div>
+
+<div th:replace="~{fragments/layout :: content(~{::section})}">
+  <section th:fragment="body" th:remove="tag">
+
+    <div class="card" style="max-width:860px;margin:auto;">
+      <div class="card-body">
+
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <form th:object="${employee}"
+              th:action="${mode == 'edit'} ? @{/employees/{id}(id=${employee.id})} : @{/employees}"
+              method="post" style="display:grid;gap:14px;">
+
+          <div class="form-row">
+            <label for="fullName">ФИО</label>
+            <input id="fullName" class="input" type="text" th:field="*{fullName}" placeholder="Фамилия Имя Отчество" required/>
+          </div>
+
+          <div class="form-row">
+            <label for="position">Должность</label>
+            <input id="position" class="input" type="text" th:field="*{position}" placeholder="Напр., Разработчик"/>
+          </div>
+
+          <div class="form-row">
+            <label for="email">Email</label>
+            <input id="email" class="input" type="email" th:field="*{email}" placeholder="name@domain.com"/>
+          </div>
+
+          <div class="form-row">
+            <label for="department">Отдел</label>
+            <select id="department" class="input" th:field="*{department.id}">
+              <option value="">— не выбран —</option>
+              <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"></option>
+            </select>
+          </div>
+
+          <div class="form-actions" style="display:flex;gap:10px;justify-content:flex-start;">
+            <button class="btn btn-primary" type="submit"
+                    th:text="${mode == 'edit'} ? 'Сохранить' : 'Создать'">Сохранить</button>
+            <a class="btn btn-light" th:href="@{/employees}">Отмена</a>
+          </div>
+        </form>
+
+      </div>
+    </div>
+
+    <p style="margin-top:14px;">
+      <a class="link" th:href="@{/employees}">← К списку сотрудников</a>
+    </p>
+
+  </section>
+</div>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>

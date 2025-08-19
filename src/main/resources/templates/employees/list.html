@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/layout :: head('Сотрудники — MyCloud')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+
+<div th:replace="~{fragments/layout :: hero('Сотрудники',
+  'Кадровый состав, должности и принадлежность к отделам')}"></div>
+
+<!-- Передаём локальный фрагмент body в layout::content(body) и не дублируем разметку -->
+<div th:replace="~{fragments/layout :: content(~{::section})}">
+  <section th:fragment="body" th:remove="tag">
+
+    <div class="toolbar" style="display:flex;gap:10px;align-items:center;margin:14px 0;">
+      <form th:action="@{/employees}" method="get"
+            style="display:flex;gap:10px;align-items:center;flex:1;">
+        <input class="input" type="text" name="q" th:value="${query}" placeholder="Поиск по ФИО"/>
+        <button class="btn btn-primary" type="submit">Найти</button>
+        <a class="btn btn-light" th:href="@{/employees}">Сброс</a>
+      </form>
+      <a class="btn btn-primary" th:href="@{/employees/create}">+ Добавить сотрудника</a>
+    </div>
+
+    <div class="card" style="overflow:auto;">
+      <table class="table" style="width:100%;min-width:720px;">
+        <thead>
+          <tr>
+            <th style="width:70px;">ID</th>
+            <th>ФИО</th>
+            <th>Должность</th>
+            <th>Email</th>
+            <th>Отдел</th>
+            <th style="width:210px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="e : ${employees}">
+            <td th:text="${e.id}">1</td>
+            <td th:text="${e.fullName}">Иванов Иван</td>
+            <td th:text="${e.position}">Разработчик</td>
+            <td>
+              <a th:if="${e.email != null and !#strings.isEmpty(e.email)}"
+                 th:href="${'mailto:' + e.email}"
+                 th:text="${e.email}">email@example.com</a>
+              <span th:if="${e.email == null or #strings.isEmpty(e.email)}">—</span>
+            </td>
+            <td th:text="${e.department != null ? e.department.name : '—'}">IT</td>
+            <td style="text-align:right;white-space:nowrap;">
+              <a class="btn btn-light" th:href="@{'/employees/' + ${e.id} + '/edit'}">Изменить</a>
+              <form th:action="@{'/employees/' + ${e.id} + '/delete'}" method="post" style="display:inline;">
+                <button class="btn btn-outline btn-delete" type="submit"
+                        onclick="return confirm('Удалить сотрудника?');">Удалить</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div th:if="${#lists.isEmpty(employees)}"
+         style="text-align:center;padding:40px;border:1px dashed #e5e7eb;border-radius:12px;margin-top:12px;background:#fafafa;">
+      <div style="font-size:36px;">☁</div>
+      <h3 style="margin:8px 0;">Сотрудники не найдены</h3>
+      <p class="muted" style="color:#6b7280;margin:0 0 12px 0;">
+        Измените параметры поиска или добавьте первого сотрудника.
+      </p>
+      <a class="btn btn-primary" th:href="@{/employees/create}">Добавить сотрудника</a>
+    </div>
+
+    <p style="margin-top:14px;">
+      <a class="link" th:href="@{/departments}">← К списку отделов</a>
+    </p>
+
+  </section>
+</div>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>
